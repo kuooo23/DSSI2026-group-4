@@ -63,13 +63,28 @@ AI 只整理學生提供或明確確認的姓名與工作，不自行指派 PM�
 | Current task / target variables | 待填 |
 | Assignment constraints | 待填 |
 
+
+2026-12-10 使用者改指定全國 HMDA 整理檔、2024 ACS 白人比例與 state_quadrants 所得後，另完成 [全國共同樣本模型與圖表](finding/logistic_2024_national_user_sources.ipynb)，作為本次指定來源的分析。五個規格 N=3,499,338；所得來源為 2024 CPS ASEC。乾淨 kernel 順序執行並檢視圖表；稀疏最大概似及 HC1 程式另以 statsmodels 模擬資料核對。成果待學生提交。
+
+2026-12-10 使用同一共同樣本完成 [非線性 Oaxaca／Fairlie 類型分解](finding/oaxaca_2024_national.ipynb)：M1–M4 總體分解及 M3 特徵細項，均以白人為參考；總體信賴區間未處理州或機構群聚，細項為 100 次隨機配對與排序的點估計。Notebook 乾淨 kernel 執行，細項合計與整體核對，成果待學生提交。
+
+2026-12-10 依使用者指定以 70%／30% 分層切分共同樣本，完成 [隨機森林預測](finding/random_forest_2024.ipynb)；測試 Accuracy 0.90033、AUC 0.82883、核准 Recall 0.99478、拒絕 Recall 0.28145；資料列不重疊，但申請者／機構獨立性及預測時點欄位可用性未驗證。模型固定規格、未調參；成果待學生提交。
+
+2026-12-10 [改善版隨機森林](finding/random_forest_improved.ipynb) 保留原 70%／30% 切分，在訓練集中另按州及核准狀態抽 20% 驗證並選定 0.8 門檻；比較原始森林、balanced 森林、驗證門檻森林、Logistic M3、無收入森林和全部核准基準。使用者確認以訓練集全國申請收入四分位數替代不涵蓋全國的舊州群門檻。乾淨 kernel 執行並核對 CSV、10 張圖及測試集組別筆數；特徵在決策時點是否可用及申請人／機構獨立性未驗證；成果待學生提交。
+
 ## Data Artifacts
 
 資料建立或核對後，由 AI 依 [資料銜接規則](FINDING-RULES.md#資料銜接與檔案驗證) 填入實際紀錄，一個資料檔一列。尚無資料時保持空表，不把範例當成已完成結果。
 
 | Dataset | Role | Data file | Documentation | Processing notebook | Verification | SHA-256 |
 | --- | --- | --- | --- | --- | --- | --- |
-| Model 1–4 共同樣本 | analysis | [pooled_race_models_common_sample.csv](data/processed/pooled_race_models_common_sample.csv) | [樣本定義與排除紀錄](data/code/build_pooled_race_models_common_sample.ipynb) | [共同樣本處理](data/code/build_pooled_race_models_common_sample.ipynb) | 2026-11-29 重建；917,181 筆、11 州及地區；序列化後重讀及內容檢查通過；無申請唯一鍵；雜湊與 Model 3 既有版本一致 | `f2a35db71462ee795086192810ecc2f67aed8ea2c01a28bbd9cd656b8a9d00d4` |
+| 2024 HMDA 隨機森林共同樣本 70% | train | [train_70.csv.gz](data/processed/random_forest_2024/train_70.csv.gz) | [資料文件](data/processed/random_forest_2024/split_documentation.ipynb) | [分層切分](data/code/build_random_forest_split.ipynb) | 2026-12-10：2,449,536 筆；重讀、欄位及資料列序號檢查通過；同借款人或機構跨集合無法排除 | `d62343ac31855bdbec52e2ea2b6616f18ced1c716c2be82feffeda45970ebe24` |
+| 2024 HMDA 隨機森林共同樣本 30% | test | [test_30.csv.gz](data/processed/random_forest_2024/test_30.csv.gz) | [資料文件](data/processed/random_forest_2024/split_documentation.ipynb) | [分層切分](data/code/build_random_forest_split.ipynb) | 2026-12-10：1,049,802 筆；重讀、欄位及資料列序號檢查通過；與訓練資料列序號交集 0 | `f8e51c18221f71a23815ead0514a36a11589b7c5a5e35472866ced245832f354` |
+| 2024 HMDA 全國整理檔 | analysis | [hmda_2024_cleaned.csv](data/processed/final/hmda_2024_cleaned/hmda_2024_cleaned.csv) | [既有選樣流程](data/processed/final/hmda_2024_cleaned/sample_flow.csv)；[共同樣本摘要](data/processed/final/hmda_2024_cleaned/complete_case_summary.csv) | not available（上游程式未找到） | 2026-12-10 核對 3,743,851 筆、模型欄位及 action；含 GU／VI，使用時依 51 州與 DC 過濾；申請唯一鍵未確認 | `82bec329ce2efd24c12470b3ca24cf04a526a95b1f4fdf771bf6aa415d70358d` |
+| 2024 ACS 州白人比例 | analysis | [white_percentage_by_state.csv](data/processed/original/white_percentage_by_state.csv) | [計算程式](data/code/calculate_white_percentage.py)；White alone 含西裔白人 | [calculate_white_percentage.py](data/code/calculate_white_percentage.py) | 2026-12-10 核對州名稱唯一、人口欄位；本次用白人人數除總人口，不使用已四捨五入百分比 | `9d5f613008a638b3f9f30b72a1a85f286f59311a171aa93a88c1181cd637d26a` |
+| 州所得與象限（指定來源） | analysis-source | [state_quadrants.csv](finding/assets/state_income_white_quadrants/state_quadrants.csv) | [所得來源與象限紀錄](finding/state_income_white_quadrants.ipynb) | [state_income_white_quadrants.ipynb](finding/state_income_white_quadrants.ipynb) | 2026-12-10 核對 51 筆、州名及縮寫唯一；本次只使用 2024 所得與州代碼，白人比例使用指定 2024 ACS 來源 | `3c406e243d4bc38e4bcff10f9eba03d8c04c352301ae284317f0bbfd63e8d774` |
+| 指定來源州環境指標 | analysis | [state_context_user_sources_2024.csv](data/processed/state_context_user_sources_2024.csv) | [來源及處理說明](data/code/build_state_context_user_sources.ipynb) | [build_state_context_user_sources.ipynb](data/code/build_state_context_user_sources.ipynb) | 2026-12-10：51 筆，州名及縮寫唯一，序列化後重讀無缺失；州等權，標準差 ddof=1 | `59ed74e73856f142b8e4fecd0a1646c03b49f48f740de7a98a2d54e47d3eeb56` |
+| Model 1–4 共同樣本（目前檔案位置） | analysis | [pooled_race_models_common_sample.csv](data/processed/original/pooled_race_models_common_sample.csv) | [樣本定義與排除紀錄](data/code/build_pooled_race_models_common_sample.ipynb) | [共同樣本處理](data/code/build_pooled_race_models_common_sample.ipynb) | 2026-12-10 核對 917,181 筆、11 州與地區、hash 與原登記一致；無申請唯一鍵；上游 notebook 中舊路徑已移動 | `f2a35db71462ee795086192810ecc2f67aed8ea2c01a28bbd9cd656b8a9d00d4` |
 | 2024 ACS PUMS Housing - MA | raw | [psam_h25.csv](data/raw/csv_hma/psam_h25.csv) | [ACS2024_PUMS_README.pdf](data/raw/csv_hma/ACS2024_PUMS_README.pdf); [2024 PUMS Data Dictionary](https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2024.txt) | 不適用（原始資料） | 36,522 筆；必要欄位存在；STATE 全為 25；核對日期 2026-11-06 | `f705f7384bd4fa2b9e16ea75987bea879ffc32ec2ae21dbe001fa74be1a39240` |
 | 2024 ACS PUMS Housing - MS | raw | [psam_h28.csv](data/raw/csv_hms/psam_h28.csv) | [ACS2024_PUMS_README.pdf](data/raw/csv_hms/ACS2024_PUMS_README.pdf); [2024 PUMS Data Dictionary](https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2024.txt) | 不適用（原始資料） | 15,361 筆；必要欄位存在；STATE 全為 28；核對日期 2026-11-06 | `6086aaad1fd1e7c7a7b6889b470910f72ea140d911dc0ecb716929f817952243` |
 | 2024 ACS PUMS Housing - HI | raw | [psam_h15.csv](data/raw/csv_hhi/psam_h15.csv) | [ACS2024_PUMS_README.pdf](data/raw/csv_hhi/ACS2024_PUMS_README.pdf); [2024 PUMS Data Dictionary](https://www2.census.gov/programs-surveys/acs/tech_docs/pums/data_dict/PUMS_Data_Dictionary_2024.txt) | 不適用（原始資料） | 6,498 筆；必要欄位存在；STATE 全為 15；核對日期 2026-11-08；使用者確認以 psam_h15.csv 對應 HI | `8b1f493afaa2f6abef8460bfa3638958dd26f3be7a2373d6ebe4554dd62bf5d7` |
